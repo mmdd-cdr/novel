@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "novel-multi-agent"
+version = "0.1.0"
+description = "A production-oriented LangChain + LangGraph scaffold for multi-agent novel creation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+  { name = "Codex" }
+]
+dependencies = [
+  "langchain>=1.0.0",
+  "langgraph>=1.0.0",
+  "langchain-openai>=0.3.0",
+  "pydantic>=2.8.0",
+  "pydantic-settings>=2.4.0",
+  "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+]
+
+[project.scripts]
+novel-agents = "novel_agents.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/novel_agents"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
