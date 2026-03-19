@@ -1,6 +1,6 @@
 from turtle import title
 from typing import Annotated
-from typing_extensions import TypedDict
+from typing_extensions import TypedDict, Literal
 
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
@@ -15,6 +15,10 @@ class NovelState(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]
     user_input_world: str
     world_info_text: str
+    checked_decision: Literal["pass", "minor_revise", "major_revise", "rebuild"]
+    checked_json: dict
+
+
     outline: str
     draft: str
     review_notes: str

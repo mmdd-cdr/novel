@@ -4,7 +4,8 @@ from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
 
 from .config import Settings
-from .prompts import BUILD_WORLD_PROMPT, WORLD_REVIEWER_PROMPT, PLANNER_PROMPT, REVIEWER_PROMPT, SUPERVISOR_PROMPT, WRITER_PROMPT
+from .prompts import WORLD_OPTIMIZER_PROMPT, BUILD_WORLD_PROMPT, WORLD_REVIEWER_PROMPT, PLANNER_PROMPT, REVIEWER_PROMPT, SUPERVISOR_PROMPT, WRITER_PROMPT
+from .schemas import RouteDecision
 from .tools import example_tool
 
 
@@ -13,6 +14,7 @@ class NovelCrew:
     """保存图中会用到的各个 agent 和路由模型。"""
     build_world: object
     world_reviewer: object
+    world_optimizer: object
     planner: object
     writer: object
     reviewer: object
@@ -43,6 +45,11 @@ def build_crew(settings: Settings) -> NovelCrew:
         tools=[],
         system_prompt=WORLD_REVIEWER_PROMPT,
     )
+    world_optimizer = create_agent(
+        model=model,
+        tools=[],
+        system_prompt=WORLD_OPTIMIZER_PROMPT,
+    )
     planner = create_agent(
         model=model,
         tools=[example_tool],
@@ -58,11 +65,14 @@ def build_crew(settings: Settings) -> NovelCrew:
         tools=[example_tool],
         system_prompt=REVIEWER_PROMPT,
     )
+    supervisor = model.with_structured_output(RouteDecision)
+
     return NovelCrew(
         planner=planner,
         writer=writer,
         reviewer=reviewer,
-        supervisor=model,
+        supervisor=supervisor,
         build_world=build_world,
-        world_reviewer=world_reviewer
+        world_reviewer=world_reviewer,
+        world_optimizer=world_optimizer
     )

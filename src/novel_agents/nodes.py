@@ -2,15 +2,8 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_openai import ChatOpenAI
 from .agents import NovelCrew
 from .state import NovelState
+import json
 import os
-
-def build_llm():
-    return ChatOpenAI(
-        model=settings.model,
-        base_url=settings.base_url,
-        temperature=0.8,
-        max_tokens=8192,
-    )
 
 def get_user_input(state: NovelState) -> dict:
     """
@@ -49,9 +42,26 @@ def reviewer_world(state: NovelState, crew: NovelCrew) -> dict:
     """
     print('正在校验世界...')
     result = crew.world_reviewer.invoke({"messages": [HumanMessage(content=state["world_info_text"])]})
-    print(f'校验世界完成{result}')
-    # review_text = _last_ai_text(result["messages"])
-    return {}
+    print(f'校验世界完成')
+    raw_content = result["messages"][-1].content
+    data = json.loads(raw_content)
+    decision = data["verdict"]["decision"]
+    return { "checked_decision": decision, "checked_json": data }
+
+def optimize_world(state: NovelState, crew: NovelCrew) -> dict:
+    """
+    根据评审结果优化世界设定。
+    """
+    print('正在优化世界...')
+    result = crew.world_optimizer.invoke({"messages": [HumanMessage(content=f"""
+    【原始世界观】
+    {state["world_info_text"]}
+    【审校结果JSON】
+    {state["checked_json"]}
+    """)]})
+    print(f'优化世界完成')
+    world_text = _last_ai_text(result["messages"])
+    return { "world_info_text": world_text}
 
 def _last_ai_text(messages: list[BaseMessage]) -> str:
     """从 agent 返回的消息列表中提取最后一条 AI 文本。"""
